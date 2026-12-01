@@ -3365,9 +3365,12 @@ function wikipediaSentenceMatchesCategory(sentence, category) {
         /\b(?:plumage|plumaged|feathers?|bill|beak|tongue|crest|throat|breast|belly|abdomen|back|mantle|crown|upperparts|underparts|eye[- ]ring|moustachial|malar|supercilium|legs?|feet|iris|body length|body size|weight|weighs|colour|color|coloured|colored|iridescent|rufous|streaks?|stripes?|markings?|patches?)\b/i;
     const behaviorMotionSignal =
         /\b(?:flight is|flies|flying|soars?|glides?|hovers?|dives?|swims?|wades?|perches?)\b/i;
+    const feedingActionWithPrey =
+        /\\b(?:feeds?|feeding|eats?|consumes?|hunts?|preys? on|spears?|catches?|captures?)\\b.{0,100}\\b(?:fish|fishes|crustaceans?|mollus[ck]s?|insects?|invertebrates?|amphibians?|reptiles?|rodents?|mammals?|prey)\\b/i.test(text);
     const appearanceSignal = (
         physicalTraitSignal.test(text) &&
-        !(behaviorMotionSignal.test(text) && !explicitMorphologySignal.test(text))
+        !(behaviorMotionSignal.test(text) && !explicitMorphologySignal.test(text)) &&
+        !feedingActionWithPrey
     );
     const sexOrAgeAppearanceSignal =
         /\b(?:male|female|sexes|adult|juvenile|immature)\b/i.test(text) &&
@@ -3434,6 +3437,7 @@ function wikipediaSentenceMatchesCategory(sentence, category) {
     };
 
     if (category === "diet") {
+        if (feedingActionWithPrey) return true;
         // Food words by themselves are not enough: an article can mention
         // "insects", "spiders", etc. while discussing habitat, threats, or
         // another subject. Require an actual diet/feeding construction.
@@ -7169,7 +7173,7 @@ function selectDiverseHintTraits(studies, comparisonStudies = [], limit = 4) {
         .sort((a, b) => b.score - a.score)
         .forEach(candidate => {
             if (chosen.length >= limit) return;
-            if (usedCategories.has(candidate.category) && usedCategories.size < 3) return;
+            if (usedCategories.has(candidate.category) && usedCategories.size < 4) return;
             chosen.push(candidate);
             usedCategories.add(candidate.category);
         });
