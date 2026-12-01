@@ -3087,6 +3087,14 @@ function isCleanWikipediaStudySentence(value) {
         return false;
     }
 
+    // Source placeholders are not natural-history evidence and must never
+    // populate a section merely because they repeat its heading.
+    if (/\b(?:no|not any|without)\s+(?:(?:reliable|available|known|published|specific)\s+)?(?:information|data|details|records|description)\b/i.test(sentence) ||
+        /\b(?:information|data|details|records)\s+(?:is|are)\s+(?:not available|unavailable|unknown|not known)\b/i.test(sentence) ||
+        /\bno information (?:is )?available\b/i.test(sentence)) {
+        return false;
+    }
+
     return true;
 }
 
@@ -8142,7 +8150,15 @@ function classifyExternalStudySentence(sentence) {
     const explicitAppearance =
         /\b(?:plumage|feathers?|bill|beak|tongue|wings?|tail|crest|throat|breast|belly|upperparts|underparts|eye[- ]ring|legs?|feet|iris|body length|body size|weigh(?:s|ing|t)|stands?\s+(?:about\s+)?\d+\s*(?:cm|centimet(?:er|re)s?|inches?)\s+tall|iridescent|rufous|crimson)\b/i.test(text);
     const movement =
-        /\b(?:flight is|flies|flying|soars?|glides?|hovers?|dives?|swims?|wades?|perches?|walks?|runs?|migrat(?:es|ory|ion)|forag(?:es|ing)|roosts?|calls?|song|vocali[sz](?:es|ation))\b/i.test(text);
+        /\b(?:flight is|in flight|flies|flying|soars?|glides?|hovers?|dives?|swims?|wades?|perches?|walks?|runs?|migrat(?:es|ory|ion)|forag(?:es|ing)|roosts?|calls?|song|vocali[sz](?:es|ation))\b/i.test(text);
+    const specificWingAppearance =
+        /\b(?:wing bars?|wing coverts?|wing tips?|wing patches?|wing stripes?|wing patterns?|wing plumage|wing feathers?|wings? (?:are|have|has|show|shows))\b/i.test(text);
+    const nonWingAppearance =
+        /\b(?:plumage|feathers?|bill|beak|tail|crest|throat|breast|belly|upperparts|underparts|eye[- ]ring|legs?|feet|iris|body length|body size|weigh(?:s|ing|t)|stands?\s+(?:about\s+)?\d+\s*(?:cm|centimet(?:er|re)s?|inches?)\s+tall|iridescent|rufous|crimson)\b/i.test(text);
+
+    // Flight speed and posture describe movement, even when the sentence
+    // casually mentions wings without describing their visible appearance.
+    if (movement && !nonWingAppearance && !specificWingAppearance) return "behavior";
 
     // A feeding action involving prey belongs in Diet even when the same
     // sentence mentions the bill or another feeding adaptation.
