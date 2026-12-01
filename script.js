@@ -8138,7 +8138,7 @@ function classifyExternalStudySentence(sentence) {
 
     const text = String(sentence || "");
     const feedingActionWithPrey =
-        /\b(?:feeds?|feeding|eats?|consumes?|hunts?|preys? on|spears?|catches?|captures?)\b.{0,100}\b(?:fish|fishes|crustaceans?|mollus[ck]s?|insects?|invertebrates?|amphibians?|reptiles?|rodents?|mammals?|prey)\b/i.test(text);
+        /\b(?:feeds?|feeding|eats?|consumes?|hunts?|preys? on|spears?|catches?|captures?)\b.{0,100}\b(?:fish|fishes|crustaceans?|mollus[ck]s?|insects?|invertebrates?|amphibians?|reptiles?|rodents?|mammals?|prey|seeds?|berries|fruits?|nectar|grubs?|worms?|spiders?|arthropods?|carrion)\b/i.test(text);
     const explicitAppearance =
         /\b(?:plumage|feathers?|bill|beak|tongue|wings?|tail|crest|throat|breast|belly|upperparts|underparts|eye[- ]ring|legs?|feet|iris|body length|body size|weigh(?:s|ing|t)|stands?\s+(?:about\s+)?\d+\s*(?:cm|centimet(?:er|re)s?|inches?)\s+tall|iridescent|rufous|crimson)\b/i.test(text);
     const movement =
