@@ -1062,6 +1062,7 @@ test("MetaAves classifies Great-billed Heron mixed facts into the right study-ca
     const api = window.__METAAVES_E2E__;
     return {
       feedingSentenceIsDiet: api.classifyExternalStudySentence("The species feeds in shallow water, spearing fish with its long, sharp bill.") === "diet",
+      nectarSentenceIsDiet: api.classifyExternalStudySentence("It feeds mainly on nectar and insects.") === "diet",
       plumageIsAppearance: api.classifyExternalStudySentence("Its plumage is largely dark grey above.") === "appearance",
       sizeIsAppearance: api.classifyExternalStudySentence("The bird stands 115 cm tall and weighs up to 2.6 kg.") === "appearance",
       flightIsBehavior: api.classifyExternalStudySentence("In flight, its neck is retracted and its flight is slow.") === "behavior",
@@ -1070,6 +1071,7 @@ test("MetaAves classifies Great-billed Heron mixed facts into the right study-ca
     };
   });
   assert(result.feedingSentenceIsDiet, "Fish-spearing/feeding fact was not classified as Diet");
+  assert(result.nectarSentenceIsDiet, "Nectar/insect feeding was not classified as Diet");
   assert(result.plumageIsAppearance, "Plumage fact was not classified as Appearance");
   assert(result.sizeIsAppearance, "Standing height/weight was not classified as Appearance");
   assert(result.flightIsBehavior, "Flight mechanics were not classified as Behavior");
