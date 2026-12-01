@@ -1013,6 +1013,14 @@ test("MetaAves separates Appearance from Description and other study-card catego
     const study = api.getWikipediaStudyData(html, "", summary);
     return {
       study,
+      heronFeedingIsDiet: api.wikipediaSentenceMatchesCategory(
+        "The species feeds in shallow water, spearing fish with its long, sharp bill.",
+        "diet"
+      ),
+      heronFeedingIsNotAppearance: !api.wikipediaSentenceMatchesCategory(
+        "The species feeds in shallow water, spearing fish with its long, sharp bill.",
+        "appearance"
+      ),
       billSentenceIsAppearance: api.wikipediaSentenceMatchesCategory(
         "Both sexes have a thin, down-curved bill and a brush-tipped tongue adapted for nectar feeding.",
         "appearance"
@@ -1039,6 +1047,8 @@ test("MetaAves separates Appearance from Description and other study-card catego
   assert(/forest and woodland/i.test(result.study.habitatDistribution), "Habitat/range was not placed in Habitat & Distribution");
   assert(/hanging nest|two eggs/i.test(result.study.breeding), "Nesting/eggs were not placed in Breeding");
   assert(/unofficial national bird/i.test(result.study.description), "General species fact was incorrectly discarded from Description");
+  assert(result.heronFeedingIsDiet, "Mixed fish-spearing sentence was not classified as Diet");
+  assert(result.heronFeedingIsNotAppearance, "Feeding fact was incorrectly classified as Appearance");
   assert(result.billSentenceIsAppearance, "Bill/tongue anatomy must classify as Appearance");
   assert(result.billSentenceIsNotDiet, "Feeding-adaptation anatomy must not classify as Diet");
   assert(result.externalBillSentence === "appearance", "External-source appearance sentence was not classified as Appearance");
