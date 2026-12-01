@@ -1013,6 +1013,14 @@ test("MetaAves separates Appearance from Description and other study-card catego
     const study = api.getWikipediaStudyData(html, "", summary);
     return {
       study,
+      heronFeedingIsDiet: api.wikipediaSentenceMatchesCategory(
+        "The species feeds in shallow water, spearing fish with its long, sharp bill.",
+        "diet"
+      ),
+      heronFeedingIsNotAppearance: !api.wikipediaSentenceMatchesCategory(
+        "The species feeds in shallow water, spearing fish with its long, sharp bill.",
+        "appearance"
+      ),
       billSentenceIsAppearance: api.wikipediaSentenceMatchesCategory(
         "Both sexes have a thin, down-curved bill and a brush-tipped tongue adapted for nectar feeding.",
         "appearance"
@@ -1039,10 +1047,40 @@ test("MetaAves separates Appearance from Description and other study-card catego
   assert(/forest and woodland/i.test(result.study.habitatDistribution), "Habitat/range was not placed in Habitat & Distribution");
   assert(/hanging nest|two eggs/i.test(result.study.breeding), "Nesting/eggs were not placed in Breeding");
   assert(/unofficial national bird/i.test(result.study.description), "General species fact was incorrectly discarded from Description");
+  assert(result.heronFeedingIsDiet, "Mixed fish-spearing sentence was not classified as Diet");
+  assert(result.heronFeedingIsNotAppearance, "Feeding fact was incorrectly classified as Appearance");
   assert(result.billSentenceIsAppearance, "Bill/tongue anatomy must classify as Appearance");
   assert(result.billSentenceIsNotDiet, "Feeding-adaptation anatomy must not classify as Diet");
   assert(result.externalBillSentence === "appearance", "External-source appearance sentence was not classified as Appearance");
   assert(result.externalFlightSentence === "behavior", "External-source flight sentence was incorrectly classified as Appearance");
+});
+
+test("MetaAves classifies Great-billed Heron mixed facts into the right study-card sections", async ({ page }) => {
+  await page.goto("/?e2e=1");
+  await page.waitForFunction(() => !!window.__METAAVES_E2E__);
+  const result = await page.evaluate(() => {
+    const api = window.__METAAVES_E2E__;
+    return {
+      feedingSentenceIsDiet: api.classifyExternalStudySentence("The species feeds in shallow water, spearing fish with its long, sharp bill.") === "diet",
+      nectarSentenceIsDiet: api.classifyExternalStudySentence("It feeds mainly on nectar and insects.") === "diet",
+      plumageIsAppearance: api.classifyExternalStudySentence("Its plumage is largely dark grey above.") === "appearance",
+      sizeIsAppearance: api.classifyExternalStudySentence("The bird stands 115 cm tall and weighs up to 2.6 kg.") === "appearance",
+      flightIsBehavior: api.classifyExternalStudySentence("In flight, its neck is retracted and its flight is slow.") === "behavior",
+      flightWithShortWingsIsBehavior: api.classifyExternalStudySentence("Its flight is fast and direct on short wings.") === "behavior",
+      wikipediaAbsenceIsNotEvidence: api.classifyExternalStudySentence("No information available on Wikipedia.") === "",
+      habitatIsHabitat: api.classifyExternalStudySentence("It occurs along coasts, islands, coral reefs, mangroves and large rivers.") === "habitatDistribution",
+      breedingIsNotInvented: api.classifyExternalStudySentence("No breeding information is available.") === ""
+    };
+  });
+  assert(result.feedingSentenceIsDiet, "Fish-spearing/feeding fact was not classified as Diet");
+  assert(result.nectarSentenceIsDiet, "Nectar/insect feeding was not classified as Diet");
+  assert(result.plumageIsAppearance, "Plumage fact was not classified as Appearance");
+  assert(result.sizeIsAppearance, "Standing height/weight was not classified as Appearance");
+  assert(result.flightIsBehavior, "Flight mechanics were not classified as Behavior");
+  assert(result.flightWithShortWingsIsBehavior, "Flight sentence mentioning short wings was incorrectly classified as Appearance");
+  assert(result.wikipediaAbsenceIsNotEvidence, "Wikipedia absence placeholder was treated as biological evidence");
+  assert(result.habitatIsHabitat, "Coastal and river habitat was not classified as Habitat & Distribution");
+  assert(result.breedingIsNotInvented, "An absence statement was incorrectly treated as biological evidence");
 });
 
 test("MetaAves classifies mixed bird ecology prose into the correct study-card sections", async ({ page }) => {
@@ -1250,6 +1288,44 @@ test("MetaAves produces genus clues from genus-level GBIF/iNaturalist evidence a
   assert(/insects|small vertebrates/i.test(result.external.diet), "Genus-level feeding evidence was not classified");
   assert(result.genusClues.some(clue => /Genus clue/.test(clue.heading)), "Genus-level source evidence did not produce a visible genus clue");
   assert(result.genusClues.every(clue => !/species clue/i.test(clue.heading)), "Genus evidence was incorrectly labelled as a species clue");
+});
+
+test("MetaAves returns several independent genus clues when evidence supports them", async ({ page }) => {
+  await page.goto("/?e2e=1");
+  await page.waitForFunction(() => !!window.__METAAVES_E2E__);
+  const result = await page.evaluate(() => {
+    const api = window.__METAAVES_E2E__;
+    api.state.mysteryBird = {
+      commonName: "Mystery bird",
+      scientificName: "GenusA alpha",
+      genus: "GenusA",
+      family: "FamilyA"
+    };
+    const clues = api.buildGenusHint(
+      {
+        description: "Members of this genus have predominantly dark plumage.",
+        habitatDistribution: "These birds inhabit mangrove forests and coastal wetlands.",
+        behavior: "They are generally solitary and forage slowly along river margins.",
+        breeding: "They nest in tree cavities and lay two eggs."
+      },
+      {
+        description: "Members of this genus have pale plumage.",
+        habitatDistribution: "These birds inhabit open grasslands.",
+        behavior: "They are active during daylight.",
+        breeding: "They nest on the ground."
+      },
+      {
+        commonName: "Other bird",
+        scientificName: "GenusB beta",
+        genus: "GenusB",
+        family: "FamilyA"
+      }
+    );
+    return { count: clues.length, headings: clues.map(clue => clue.heading) };
+  });
+  assert(result.count > 1, "Genus clue generation returned only one clue despite several independent facts");
+  assert(result.count <= 4, "Genus clue generation exceeded its four-clue limit");
+  assert(new Set(result.headings).size > 1, "Multiple clues did not provide distinct categories");
 });
 
 test("MetaAves validates taxon pages and enforces two-stage clue progression", async ({ page }) => {
