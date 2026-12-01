@@ -3089,7 +3089,7 @@ function isCleanWikipediaStudySentence(value) {
 
     // Source placeholders are not natural-history evidence and must never
     // populate a section merely because they repeat its heading.
-    if (/\b(?:no|not any|without)\s+(?:(?:reliable|available|known|published|specific)\s+)?(?:information|data|details|records|description)\b/i.test(sentence) ||
+    if (/\b(?:no|not any|without)\s+(?:(?:reliable|available|known|published|specific)\s+)?(?:(?:breeding|diet|habitat|behavior|behaviour|appearance|conservation|ecological|distribution)\s+)?(?:information|data|details|records|description)\b/i.test(sentence) ||
         /\b(?:information|data|details|records)\s+(?:is|are)\s+(?:not available|unavailable|unknown|not known)\b/i.test(sentence) ||
         /\bno information (?:is )?available\b/i.test(sentence)) {
         return false;
