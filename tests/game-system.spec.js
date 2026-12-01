@@ -1284,6 +1284,44 @@ test("MetaAves produces genus clues from genus-level GBIF/iNaturalist evidence a
   assert(result.genusClues.every(clue => !/species clue/i.test(clue.heading)), "Genus evidence was incorrectly labelled as a species clue");
 });
 
+test("MetaAves returns several independent genus clues when evidence supports them", async ({ page }) => {
+  await page.goto("/?e2e=1");
+  await page.waitForFunction(() => !!window.__METAAVES_E2E__);
+  const result = await page.evaluate(() => {
+    const api = window.__METAAVES_E2E__;
+    api.state.mysteryBird = {
+      commonName: "Mystery bird",
+      scientificName: "GenusA alpha",
+      genus: "GenusA",
+      family: "FamilyA"
+    };
+    const clues = api.buildGenusHint(
+      {
+        description: "Members of this genus have predominantly dark plumage.",
+        habitatDistribution: "These birds inhabit mangrove forests and coastal wetlands.",
+        behavior: "They are generally solitary and forage slowly along river margins.",
+        breeding: "They nest in tree cavities and lay two eggs."
+      },
+      {
+        description: "Members of this genus have pale plumage.",
+        habitatDistribution: "These birds inhabit open grasslands.",
+        behavior: "They are active during daylight.",
+        breeding: "They nest on the ground."
+      },
+      {
+        commonName: "Other bird",
+        scientificName: "GenusB beta",
+        genus: "GenusB",
+        family: "FamilyA"
+      }
+    );
+    return { count: clues.length, headings: clues.map(clue => clue.heading) };
+  });
+  assert(result.count > 1, "Genus clue generation returned only one clue despite several independent facts");
+  assert(result.count <= 4, "Genus clue generation exceeded its four-clue limit");
+  assert(new Set(result.headings).size > 1, "Multiple clues did not provide distinct categories");
+});
+
 test("MetaAves validates taxon pages and enforces two-stage clue progression", async ({ page }) => {
   await page.goto("/?e2e=1");
   await page.waitForFunction(() => !!window.__METAAVES_E2E__);
