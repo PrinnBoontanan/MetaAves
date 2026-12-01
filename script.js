@@ -3360,7 +3360,7 @@ function wikipediaSentenceMatchesCategory(sentence, category) {
     // mentions feeding adaptations (for example, a brush-tipped tongue).
     // This check intentionally runs before Diet/Behavior classification.
     const physicalTraitSignal =
-        /\b(?:plumage|plumaged|feathers?|bill|beak|tongue|wings?|tail|crest|throat|breast|belly|abdomen|back|mantle|crown|upperparts|underparts|eye[- ]ring|moustachial|malar|supercilium|legs?|feet|iris|body length|body size|weight|weighs|colour|color|coloured|colored|iridescent|rufous|streaks?|stripes?|markings?|patches?)\b/i;
+        /\b(?:plumage|plumaged|feathers?|bill|beak|tongue|wings?|tail|crest|throat|breast|belly|abdomen|back|mantle|crown|upperparts|underparts|eye[- ]ring|moustachial|malar|supercilium|legs?|feet|iris|body length|body size|weight|weighs?|weighing|stands?\s+(?:about\s+)?\d+\s*(?:cm|centimet(?:er|re)s?|inches?)\s+tall|colour|color|coloured|colored|iridescent|rufous|streaks?|stripes?|markings?|patches?)\b/i;
     const explicitMorphologySignal =
         /\b(?:plumage|plumaged|feathers?|bill|beak|tongue|crest|throat|breast|belly|abdomen|back|mantle|crown|upperparts|underparts|eye[- ]ring|moustachial|malar|supercilium|legs?|feet|iris|body length|body size|weight|weighs|colour|color|coloured|colored|iridescent|rufous|streaks?|stripes?|markings?|patches?)\b/i;
     const behaviorMotionSignal =
@@ -3440,7 +3440,7 @@ function wikipediaSentenceMatchesCategory(sentence, category) {
         // Use whole-word/phrase matching. Substring checks for "eat" or
         // "feeds" falsely classify unrelated words such as "greater" as diet.
         const strongDietSignal =
-            /\b(?:diet|feeds?|feed on|feeding|eats?|eat|consumes?|consist of|made up of|food includes|foods include|diet includes|diet consists)\b/i;
+            /\b(?:diet|feeds?|feed on|feeding|eats?|eat|consumes?|consist of|made up of|food includes|foods include|diet includes|diet consists|spears?|catches?|captures?|preys? on)\b/i;
         const foodSignal =
             /\b(?:seeds?|berries|fruits?|insects?|invertebrates?|nectar|fish|prey|grubs|worms|spiders|arthropods|vertebrates|carrion)\b/i;
 
@@ -7647,7 +7647,7 @@ function buildGenusHint(mysteryGenusStudy, guessedGenusStudy, guessedBird = null
     const usedSentences = new Set();
 
     for (const candidate of candidates) {
-        if (clues.length >= 3) break;
+        if (clues.length >= 4) break;
         const normalized = candidate.sentence.toLowerCase().replace(/\s+/g, " ").trim();
         if (usedSentences.has(normalized)) continue;
         if (usedCategories.has(candidate.category) && usedCategories.size < 3) continue;
@@ -7684,7 +7684,7 @@ function buildGenusHint(mysteryGenusStudy, guessedGenusStudy, guessedBird = null
     // If the two genus pages do not provide enough category-diverse facts,
     // fill the remaining slots with the strongest unused genus-only facts.
     for (const candidate of candidates) {
-        if (clues.length >= 3) break;
+        if (clues.length >= 4) break;
         const normalized = candidate.sentence.toLowerCase().replace(/\s+/g, " ").trim();
         if (usedSentences.has(normalized)) continue;
 
@@ -7715,7 +7715,7 @@ function buildGenusHint(mysteryGenusStudy, guessedGenusStudy, guessedBird = null
         });
     }
 
-    return clues.slice(0, 3);
+    return clues.slice(0, 4);
 }
 
 function buildSpeciesHint(
@@ -7893,7 +7893,7 @@ async function showSpeciesHint(guessedBird, anchor) {
                 if (!hintData.length) {
                     const fallbackTraits = getBiologicalSummaryTraits(
                         mysteryGenusStudy,
-                        3
+                        4
                     );
 
                     hintData = fallbackTraits.map(trait => {
@@ -8132,31 +8132,33 @@ function renderStudyTaxonomyRows(container, rows) {
 function classifyExternalStudySentence(sentence) {
     if (!isCleanWikipediaStudySentence(sentence)) return "";
 
-    // Appearance wins over diet when a sentence describes feeding anatomy,
-    // such as a bill or tongue adapted for nectar feeding.
-    const externalAppearanceSignal =
-        /\b(?:plumage|feathers?|bill|beak|tongue|wings?|tail|crest|throat|breast|belly|upperparts|underparts|eye[- ]ring|legs?|feet|iris|body length|weighs|weight|iridescent|rufous|crimson)\b/i.test(sentence);
-    const externalExplicitMorphologySignal =
-        /\b(?:plumage|feathers?|bill|beak|tongue|crest|throat|breast|belly|upperparts|underparts|eye[- ]ring|legs?|feet|iris|body length|weighs|weight|iridescent|rufous|crimson)\b/i.test(sentence);
-    const externalMotionSignal =
-        /\b(?:flight is|flies|flying|soars?|glides?|hovers?|dives?|swims?|wades?|perches?)\b/i.test(sentence);
-    if (
-        externalAppearanceSignal &&
-        !(externalMotionSignal && !externalExplicitMorphologySignal)
-    ) {
-        return "appearance";
-    }
+    const text = String(sentence || "");
+    const feedingActionWithPrey =
+        /\b(?:feeds?|feeding|eats?|consumes?|hunts?|preys? on|spears?|catches?|captures?)\b.{0,100}\b(?:fish|fishes|crustaceans?|mollus[ck]s?|insects?|invertebrates?|amphibians?|reptiles?|rodents?|mammals?|prey)\b/i.test(text);
+    const explicitAppearance =
+        /\b(?:plumage|feathers?|bill|beak|tongue|wings?|tail|crest|throat|breast|belly|upperparts|underparts|eye[- ]ring|legs?|feet|iris|body length|body size|weigh(?:s|ing|t)|stands?\s+(?:about\s+)?\d+\s*(?:cm|centimet(?:er|re)s?|inches?)\s+tall|iridescent|rufous|crimson)\b/i.test(text);
+    const movement =
+        /\b(?:flight is|flies|flying|soars?|glides?|hovers?|dives?|swims?|wades?|perches?|walks?|runs?|migrat(?:es|ory|ion)|forag(?:es|ing)|roosts?|calls?|song|vocali[sz](?:es|ation))\b/i.test(text);
+
+    // A feeding action involving prey belongs in Diet even when the same
+    // sentence mentions the bill or another feeding adaptation.
+    if (feedingActionWithPrey) return "diet";
+    if (explicitAppearance) return "appearance";
+
     const patterns = {
-        appearance: /\b(?:male|female|sexes|plumage|feathers?|bill|beak|tongue|tail|crest|throat|breast|belly|upperparts|underparts|colour|color|crimson|olive|rufous|iridescent|body length|weighs|weight)\b/i,
-        habitatDistribution: /\b(?:habitat|habitats|inhabits?|occurs?|distributed|distribution|range|found in|found on|forests?|woodlands?|grasslands?|wetlands?|marsh(?:es)?|mangroves?|savannas?|coasts?|islands?|mountains?|elevations?|lowlands?)\b/i,
-        diet: /\b(?:diet|feeds? on|feeding on|eats?|consumes?|preys? on|food consists|insects?|fish|crustaceans?|mollus[ck]s?|seeds?|fruit|nectar|small mammals?|rodents?|reptiles?|amphibians?|carrion)\b/i,
-        breeding: /\b(?:breeds?|breeding|nests?|nesting|nest|eggs?|clutch|incubat(?:es|ion)|fledg(?:es|ing)|courtship|mate|reproduct(?:ion|ive))\b/i,
-        behavior: /\b(?:behavior|behaviour|flight|flies|flying|forag(?:es|ing)|hunts?|migrat(?:es|ory|ion)|flocks?|solitary|territorial|nocturnal|diurnal|soars?|glides?|hovers?|dives?|swims?|wades?|perches?|vocali[sz](?:es|ation)|calls?|song|display|roosts?|dominant|dominance|mimicry|mixed-species)\b/i
+        habitatDistribution: /\b(?:habitat|habitats|inhabits?|occurs?|distributed|distribution|range|found in|found on|forests?|woodlands?|grasslands?|wetlands?|marsh(?:es)?|mangroves?|savannas?|coasts?|islands?|mountains?|elevations?|lowlands?|highlands?|rivers?|streams?|coral reefs?)\b/i,
+        diet: /\b(?:diet|feeds? on|feeding on|eats?|consumes?|preys? on|spears?|catches?|captures?|food consists|insects?|fish|crustaceans?|mollus[ck]s?|seeds?|fruit|nectar|small mammals?|rodents?|reptiles?|amphibians?|carrion)\b/i,
+        breeding: /\b(?:breeds?|breeding|nests?|nesting|nest|eggs?|clutch|incubat(?:es|ion)|fledg(?:es|ing)|courtship|mate|reproduct(?:ion|ive)|lays? (?:one|two|three|four|five|\d+))\b/i,
+        behavior: /\b(?:behavior|behaviour|flight|flies|flying|forag(?:es|ing)|hunts?|migrat(?:es|ory|ion)|flocks?|solitary|territorial|nocturnal|diurnal|soars?|glides?|hovers?|dives?|swims?|wades?|perches?|vocali[sz](?:es|ation)|calls?|song|display|roosts?|dominant|dominance|mimicry|mixed-species|neck retracted|slow flight)\b/i
     };
+
+    if (movement && !explicitAppearance) return "behavior";
+
     const scores = Object.entries(patterns).map(([category, pattern]) => ({
         category,
-        score: (sentence.match(new RegExp(pattern.source, "gi")) || []).length
-    })).filter(item => item.score > 0).sort((a, b) => b.score - a.score);
+        score: (text.match(new RegExp(pattern.source, "gi")) || []).length
+    })).filter(item => item.score > 0)
+      .sort((a, b) => b.score - a.score);
     return scores[0]?.category || "";
 }
 
