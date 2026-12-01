@@ -1045,6 +1045,28 @@ test("MetaAves separates Appearance from Description and other study-card catego
   assert(result.externalFlightSentence === "behavior", "External-source flight sentence was incorrectly classified as Appearance");
 });
 
+test("MetaAves classifies Great-billed Heron mixed facts into the right study-card sections", async ({ page }) => {
+  await page.goto("/?e2e=1");
+  await page.waitForFunction(() => !!window.__METAAVES_E2E__);
+  const result = await page.evaluate(() => {
+    const api = window.__METAAVES_E2E__;
+    return {
+      feedingSentenceIsDiet: api.classifyExternalStudySentence("The species feeds in shallow water, spearing fish with its long, sharp bill.") === "diet",
+      plumageIsAppearance: api.classifyExternalStudySentence("Its plumage is largely dark grey above.") === "appearance",
+      sizeIsAppearance: api.classifyExternalStudySentence("The bird stands 115 cm tall and weighs up to 2.6 kg.") === "appearance",
+      flightIsBehavior: api.classifyExternalStudySentence("In flight, its neck is retracted and its flight is slow.") === "behavior",
+      habitatIsHabitat: api.classifyExternalStudySentence("It occurs along coasts, islands, coral reefs, mangroves and large rivers.") === "habitatDistribution",
+      breedingIsNotInvented: api.classifyExternalStudySentence("No breeding information is available.") === ""
+    };
+  });
+  assert(result.feedingSentenceIsDiet, "Fish-spearing/feeding fact was not classified as Diet");
+  assert(result.plumageIsAppearance, "Plumage fact was not classified as Appearance");
+  assert(result.sizeIsAppearance, "Standing height/weight was not classified as Appearance");
+  assert(result.flightIsBehavior, "Flight mechanics were not classified as Behavior");
+  assert(result.habitatIsHabitat, "Coastal and river habitat was not classified as Habitat & Distribution");
+  assert(result.breedingIsNotInvented, "An absence statement was incorrectly treated as biological evidence");
+});
+
 test("MetaAves classifies mixed bird ecology prose into the correct study-card sections", async ({ page }) => {
   await page.goto("/?e2e=1");
   await page.waitForFunction(() => !!window.__METAAVES_E2E__);
