@@ -1066,6 +1066,8 @@ test("MetaAves classifies Great-billed Heron mixed facts into the right study-ca
       plumageIsAppearance: api.classifyExternalStudySentence("Its plumage is largely dark grey above.") === "appearance",
       sizeIsAppearance: api.classifyExternalStudySentence("The bird stands 115 cm tall and weighs up to 2.6 kg.") === "appearance",
       flightIsBehavior: api.classifyExternalStudySentence("In flight, its neck is retracted and its flight is slow.") === "behavior",
+      flightWithShortWingsIsBehavior: api.classifyExternalStudySentence("Its flight is fast and direct on short wings.") === "behavior",
+      wikipediaAbsenceIsNotEvidence: api.classifyExternalStudySentence("No information available on Wikipedia.") === "",
       habitatIsHabitat: api.classifyExternalStudySentence("It occurs along coasts, islands, coral reefs, mangroves and large rivers.") === "habitatDistribution",
       breedingIsNotInvented: api.classifyExternalStudySentence("No breeding information is available.") === ""
     };
@@ -1075,6 +1077,8 @@ test("MetaAves classifies Great-billed Heron mixed facts into the right study-ca
   assert(result.plumageIsAppearance, "Plumage fact was not classified as Appearance");
   assert(result.sizeIsAppearance, "Standing height/weight was not classified as Appearance");
   assert(result.flightIsBehavior, "Flight mechanics were not classified as Behavior");
+  assert(result.flightWithShortWingsIsBehavior, "Flight sentence mentioning short wings was incorrectly classified as Appearance");
+  assert(result.wikipediaAbsenceIsNotEvidence, "Wikipedia absence placeholder was treated as biological evidence");
   assert(result.habitatIsHabitat, "Coastal and river habitat was not classified as Habitat & Distribution");
   assert(result.breedingIsNotInvented, "An absence statement was incorrectly treated as biological evidence");
 });
