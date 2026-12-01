@@ -3366,7 +3366,7 @@ function wikipediaSentenceMatchesCategory(sentence, category) {
     const behaviorMotionSignal =
         /\b(?:flight is|flies|flying|soars?|glides?|hovers?|dives?|swims?|wades?|perches?)\b/i;
     const feedingActionWithPrey =
-        /\\b(?:feeds?|feeding|eats?|consumes?|hunts?|preys? on|spears?|catches?|captures?)\\b.{0,100}\\b(?:fish|fishes|crustaceans?|mollus[ck]s?|insects?|invertebrates?|amphibians?|reptiles?|rodents?|mammals?|prey)\\b/i.test(text);
+        /\b(?:feeds?|feeding|eats?|consumes?|hunts?|preys? on|spears?|catches?|captures?)\b.{0,100}\b(?:fish|fishes|crustaceans?|mollus[ck]s?|insects?|invertebrates?|amphibians?|reptiles?|rodents?|mammals?|prey)\b/i.test(text);
     const appearanceSignal = (
         physicalTraitSignal.test(text) &&
         !(behaviorMotionSignal.test(text) && !explicitMorphologySignal.test(text)) &&
@@ -7654,7 +7654,7 @@ function buildGenusHint(mysteryGenusStudy, guessedGenusStudy, guessedBird = null
         if (clues.length >= 4) break;
         const normalized = candidate.sentence.toLowerCase().replace(/\s+/g, " ").trim();
         if (usedSentences.has(normalized)) continue;
-        if (usedCategories.has(candidate.category) && usedCategories.size < 3) continue;
+        if (usedCategories.has(candidate.category) && usedCategories.size < 4) continue;
 
         usedSentences.add(normalized);
         usedCategories.add(candidate.category);
